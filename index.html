@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wedding Invitation - Ari & Dinda</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Montserrat:wght@300;400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+    body, html { background: #000; height: 100%; width: 100%; overflow: hidden; }
+
+    /* --- Layout Mode HP --- */
+    #content-wrapper {
+      display: none; width: 100%; height: 100vh;
+      background: #000; justify-content: center; align-items: center;
+    }
+    
+    .mobile-frame {
+      position: relative;
+      width: 100%; 
+      max-width: 500px; 
+      height: 100%;
+      background: #fff; 
+      overflow: hidden; /* Memotong konten yang keluar dari batas ini */
+    }
+
+    /* --- Trik Sembunyikan Tombol Navigasi Canva --- */
+    iframe {
+      width: 100%;
+      /* Tinggi dibuat 112% untuk memastikan tombol navigasi terdorong jauh ke bawah */
+      height: 112%; 
+      border: none;
+      display: block;
+      /* Sedikit penyesuaian posisi agar konten tetap presisi di tengah */
+      margin-top: -2%; 
+    }
+
+    /* --- Cover & Music Control --- */
+    #cover {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: url("cover.jpg") no-repeat center center;
+      background-size: cover; z-index: 999;
+      display: flex; justify-content: center; align-items: center;
+      transition: opacity 0.8s ease;
+    }
+    .overlay {
+      width: 100%; height: 100%; background: rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      align-items: center; color: #fff; text-align: center; padding-bottom: 100px;
+    }
+    .btn-open {
+      padding: 16px 45px; font-size: 13px; border-radius: 50px; border: none;
+      background: #333412; color: #fff; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 2px;
+    }
+    #music-control {
+      position: fixed; top: 20px; right: 20px; z-index: 1000;
+      width: 40px; height: 40px; background: rgba(51, 52, 18, 0.8);
+      color: white; border-radius: 50%; display: none;
+      justify-content: center; align-items: center; cursor: pointer;
+    }
+    .rotate { animation: spin 4s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div id="music-control" onclick="toggleMusic()">
+    <i id="music-icon" class="fas fa-music"></i>
+  </div>
+
+  <div id="cover">
+    <div class="overlay">
+      <div class="guest-box" style="margin-bottom:30px">
+        <div style="font-size:13px; letter-spacing:3px; text-transform:uppercase;">to</div>
+        <h2 id="guestName" style="font-family:'Cormorant Garamond', serif; font-size:30px; font-style:italic;">Valued Guest</h2>
+      </div>
+      <button class="btn-open" onclick="startInvitation()">Open Invitation</button>
+    </div>
+  </div>
+
+  <div id="content-wrapper">
+    <div class="mobile-frame">
+      <iframe id="canvaFrame" src="" allow="autoplay"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const guest = params.get("to");
+    if (guest) { document.getElementById("guestName").innerText = decodeURIComponent(guest.replace(/\+/g, " ")); }
+
+    var isPlaying = false;
+    var sound = new Howl({
+      src: ['music.mp3'], 
+      loop: true,
+      volume: 0.7,
+      html5: true
+    });
+
+    function toggleMusic() {
+      if (isPlaying) { sound.pause(); document.getElementById('music-control').classList.remove('rotate'); isPlaying = false; }
+      else { sound.play(); document.getElementById('music-control').classList.add('rotate'); isPlaying = true; }
+    }
+
+    function startInvitation() {
+      sound.play();
+      isPlaying = true;
+      document.getElementById('music-control').style.display = 'flex';
+      document.getElementById('music-control').classList.add('rotate');
+
+      // Tetap gunakan link view?embed untuk mempertahankan animasi
+      const canvaURL = "https://www.canva.com/design/DAHcQtYxEXc/5RSzsQjDjpRpuIHa9HiAkw/view?embed";
+      document.getElementById('canvaFrame').src = canvaURL;
+
+      const cover = document.getElementById('cover');
+      cover.style.opacity = '0';
+      setTimeout(function() {
+        cover.style.display = 'none';
+        document.getElementById('content-wrapper').style.display = 'flex';
+      }, 800);
+    }
+  </script>
+</body>
+</html>
